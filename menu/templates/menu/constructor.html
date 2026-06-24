@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">🍱 Конструктор сета со скидкой 10%</h1>
+        <p class="text-muted">Добавьте от 2-х любых роллов, чтобы получить скидку на весь набор!</p>
+    </div>
+
+    <!-- КАТЕГОРИИ ВНУТРИ КОНСТРУКТОРА -->
+    <div class="d-flex justify-content-center mb-5">
+        <div class="nav nav-pills bg-white shadow-sm p-1 rounded-pill">
+            <a href="{% url 'constructor' %}" class="nav-link rounded-pill px-4 {% if not current_category %}active bg-danger{% endif %}">Все</a>
+            {% for cat in categories %}
+            <a href="{% url 'constructor_by_category' cat.slug %}"
+               class="nav-link rounded-pill px-4 {% if current_category.id == cat.id %}active bg-danger{% endif %}">
+                {{ cat.name }}
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- СПИСОК РОЛЛОВ (СЛЕВА) -->
+        <div class="col-md-8">
+            <div class="row" id="constructor-products">
+                {% for product in products %}
+                <div class="col-md-6 mb-3">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden position-relative
+                        {% if product.id in selected_ids %}border border-danger border-2{% endif %}"
+                         hx-post="{% url 'constructor_toggle' product.id %}"
+                         hx-target="body"
+                         style="cursor: pointer; transition: 0.3s;">
+
+                        <div class="row g-0 align-items-center">
+                            <div class="col-4">
+                                {% if product.image %}
+                                    <img src="{{ product.image.url }}" class="img-fluid" style="height: 100px; width: 100%; object-fit: cover;">
+                                {% else %}
+                                    <div style="height: 100px; background: #eee;" class="d-flex align-items-center justify-content-center small text-muted">Нет фото</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-8">
+                                <div class="card-body py-2">
+                                    <h6 class="fw-bold mb-1 small">{{ product.name }}</h6>
+                                    <div class="text-danger fw-bold">{{ product.price }} ₽</div>
+                                    {% if product.id in selected_ids %}
+                                        <span class="badge bg-danger position-absolute top-0 end-0 m-2 animate__animated animate__zoomIn">Выбрано</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">В этой категории пока нет подходящих роллов.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- ВАШ СЕТ / ИТОГИ (СПРАВА) -->
+        <div class="col-md-4">
+            <div class="card border-0 shadow-lg rounded-4 p-4 sticky-top" style="top: 100px;">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h4 class="fw-bold mb-0 text-dark">Ваш состав:</h4>
+                    {% if selected_products %}
+                        <button hx-post="{% url 'constructor_clear' %}"
+                                hx-target="body"
+                                class="btn btn-link text-muted small p-0 text-decoration-none">
+                            Очистить
+                        </button>
+                    {% endif %}
+                </div>
+
+                <div class="selected-items mb-3" style="max-height: 300px; overflow-y: auto;">
+                    {% for p in selected_products %}
+                        <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded-3 animate__animated animate__fadeInRight">
+                            <span class="small">{{ p.name }}</span>
+                            <div class="d-flex align-items-center">
+                                <span class="fw-bold small me-2">{{ p.price }} ₽</span>
+                                <button hx-post="{% url 'constructor_toggle' p.id %}"
+                                        hx-target="body"
+                                        class="btn btn-sm text-danger border-0 py-0 px-1">
+                                    &times;
+                                </button>
+                            </div>
+                        </div>
+                    {% empty %}
+                        <div class="text-center py-5">
+                            <div class="display-1 text-light mb-3">🍣</div>
+                            <p class="text-muted mb-0">Выберите роллы слева</p>
+                        </div>
+                    {% endfor %}
+                </div>
+
+                {% if selected_products %}
+                <hr class="text-muted">
+
+                <div class="totals mt-3">
+                    <div class="d-flex justify-content-between text-muted small mb-1">
+                        <span>Сумма роллов:</span>
+                        <span>{{ raw_total }} ₽</span>
+                    </div>
+
+                    {% if discount_percent > 0 %}
+                    <div class="d-flex justify-content-between text-success fw-bold mb-3">
+                        <span>Скидка за сет ({{ discount_percent }}%):</span>
+                        <span>-{{ savings }} ₽</span> <!-- Используем готовую переменную savings -->
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-center mb-4 pt-2 border-top">
+                        <span class="h5 fw-bold mb-0">Итого:</span>
+                        <span class="h3 text-danger fw-bold mb-0">{{ total_price }} ₽</span>
+                    </div>
+                </div>
+
+                <form action="{% url 'constructor_add_to_cart' %}" method="post">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-dark btn-lg w-100 rounded-pill py-3 shadow"
+                            {% if selected_products|length < 2 %}disabled{% endif %}>
+                        Добавить в корзину
+                    </button>
+                </form>
+
+                {% if items_needed > 0 %}
+                    <p class="text-center text-muted small mt-3">
+                        Добавьте ещё {{ items_needed }} ролл для получения скидки 10%
+                    </p>
+                {% endif %}
+
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .nav-pills .nav-link { color: #555; font-weight: 500; }
+    .nav-pills .nav-link.active { background-color: #dc3545 !important; }
+    .card:hover { transform: scale(1.02); }
+    .selected-items::-webkit-scrollbar { width: 4px; }
+    .selected-items::-webkit-scrollbar-thumb { background: #eee; border-radius: 10px; }
+</style>
+{% endblock %}

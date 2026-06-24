@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 rounded-4 p-4">
+                <h2 class="fw-bold mb-4">Личный кабинет</h2>
+                <p class="text-muted">Данные из этого раздела будут автоматически подставляться в заказ.</p>
+                <hr>
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Ваше имя (логин):</label>
+                        {{ form.full_name }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Электронная почта (для чеков):</label>
+                        {{ form.email }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Телефон:</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">Адрес доставки:</label>
+                        {{ form.address }}
+                    </div>
+                    <button type="submit" class="btn btn-danger w-100 py-2 rounded-pill mt-3">Сохранить изменения</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://unpkg.com/imask"></script>
+<script>
+    var phoneMask = IMask(document.querySelector('input[name="phone"]'), {
+        mask: '+{7} (000) 000-00-00'
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,190 @@
+/* 1. ПЕРЕМЕННЫЕ И ОСНОВНЫЕ НАСТРОЙКИ */
+:root {
+    --sushi-red: #e63946;
+    --sushi-dark: #1a1a1a;
+    --sushi-gold: #ffb703;
+    --bg-light: #f8f9fa;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+/* Прижимаем футер к низу */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-light);
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+footer {
+    flex-shrink: 0;
+    background-color: var(--sushi-dark);
+}
+
+/* 2. НАВИГАЦИЯ */
+.navbar {
+    background-color: var(--sushi-dark) !important;
+    border-bottom: 3px solid var(--sushi-red);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+/* 3. КАРТОЧКА ТОВАРА (ИСПРАВЛЕНО) */
+.card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    height: 100%;
+    background-color: #fff;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Увеличенная область картинки */
+.card-img-top {
+    /* Фиксируем высоту */
+    height: 280px !important;
+
+    /* contain — значит показать картинку ПОЛНОСТЬЮ без обрезки */
+    object-fit: contain !important;
+
+    /* Добавляем фон, чтобы если картинка не по размеру, по бокам был белый цвет */
+    background-color: #fff !important;
+
+    /* Отступ сверху и снизу, чтобы роллы не касались краев карточки */
+    padding: 15px !important;
+
+    transition: transform 0.4s ease;
+}
+
+.card-image-wrapper {
+    background-color: #fff;
+    border-radius: 20px 20px 0 0;
+    overflow: hidden;
+    /* Убираем ограничение по высоте у обертки, если оно было */
+    height: 300px !important;
+}
+
+/* Эффект при наведении на всю карточку */
+.card:hover {
+    transform: translateY(-8px) scale(1.01);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.1) !important;
+}
+
+.card:hover .card-img-top {
+    transform: scale(1.05); /* Легкий зум самой картинки */
+}
+
+.card-body {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    padding: 20px;
+}
+
+/* 4. КНОПКИ */
+.btn-danger {
+    background-color: var(--sushi-red);
+    border: none;
+}
+
+.btn-dark {
+    background-color: #2b2d42;
+    border: none;
+    transition: background-color 0.2s;
+}
+
+.btn-dark:hover {
+    background-color: var(--sushi-red);
+}
+
+/* 5. АКЦИИ И БАННЕРЫ */
+.promo-banner {
+    background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                url('https://images.unsplash.com/photo-1579871494447-9811cf80d66c?fit=crop&w=1170&q=80');
+    background-size: cover;
+    background-position: center;
+    color: white;
+    padding: 100px 0;
+    text-align: center;
+    border-radius: 0 0 50px 50px;
+}
+
+/* 6. HTMX ЭФФЕКТЫ */
+.htmx-settling {
+    opacity: 0;
+}
+
+.htmx-request {
+    filter: brightness(1.2);
+    cursor: wait;
+}
+
+/* Дополнительные стили для красоты текста */
+.text-danger {
+    color: var(--sushi-red) !important;
+}
+
+.navbar-brand img {
+    /* Увеличиваем высоту. Попробуй 70px, 80px или даже 90px */
+    height: 80px !important;
+    width: auto;
+
+    /* Добавляем немного свободного места сверху и снизу */
+    margin-top: -10px;
+    margin-bottom: -10px;
+
+    /* Плавность для эффектов */
+    transition: all 0.3s ease;
+
+    /* Убираем возможную размытость при увеличении */
+    image-rendering: -webkit-optimize-contrast;
+}
+
+/* Эффект при наведении на логотип */
+.navbar-brand img:hover {
+    transform: scale(1.1); /* Логотип чуть-чуть увеличится */
+    filter: drop-shadow(0 0 10px rgba(230, 57, 70, 0.5)); /* Красное свечение вокруг дракона */
+}
+
+/* Настройка самой навигационной панели, чтобы она не сжимала логотип */
+.navbar {
+    min-height: 100px; /* Делаем шапку чуть выше, чтобы большой логотип влез */
+    padding: 10px 0 !important;
+}
+
+.order-summary-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    /* Увеличиваем отступ сверху.
+       Поскольку твоя шапка теперь около 100px, поставим 130px,
+       чтобы был красивый зазор */
+    top: 130px;
+    z-index: 100; /* Чтобы блок не перекрывался другими элементами */
+}
+
+/* На всякий случай добавим ограничение по высоте для списка товаров,
+   чтобы чек не становился бесконечным, если товаров много */
+.order-items-scroll {
+    max-height: 400px;
+    overflow-y: auto;
+    padding-right: 10px;
+}
+
+/* Тонкая настройка скроллбара для красоты */
+.order-items-scroll::-webkit-scrollbar { width: 4px; }
+.order-items-scroll::-webkit-scrollbar-thumb { background: #dee2e6; border-radius: 10px; }

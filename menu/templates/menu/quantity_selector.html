@@ -1,0 +1,21 @@
+<div id="{% if is_modal %}modal-btn-{{ product.id }}{% else %}product-btn-{{ product.id }}{% endif %}"
+     class="d-flex align-items-center bg-light rounded-pill p-1 shadow-sm"
+     style="width: 130px;">
+
+    <button hx-post="{% url 'cart_remove' product.id %}"
+            hx-target="closest div"
+            hx-swap="outerHTML"
+            class="btn btn-danger btn-sm rounded-circle d-flex align-items-center justify-content-center"
+            style="width: 32px; height: 32px; border: none;">−</button>
+
+    <span class="flex-grow-1 text-center fw-bold">{{ quantity }}</span>
+
+    <button hx-post="{% url 'cart_add' product.id %}"
+            hx-target="closest div"
+            hx-swap="outerHTML"
+            class="btn btn-danger btn-sm rounded-circle d-flex align-items-center justify-content-center"
+            style="width: 32px; height: 32px; border: none;">+</button>
+
+    <!-- Обновляем счетчик в шапке сайта -->
+    <span id="cart-counter" hx-swap-oob="true" class="badge bg-dark rounded-pill">{{ cart_length }}</span>
+</div>

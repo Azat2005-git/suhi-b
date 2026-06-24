@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="fw-bold">📋 Мои заказы</h1>
+        <a href="{% url 'product_list' %}" class="btn btn-outline-danger rounded-pill px-4">В меню 🍣</a>
+    </div>
+
+    {% if orders %}
+        <div class="row">
+            {% for order in orders %}
+            <div class="col-md-6 mb-4">
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                    <!-- Заголовок заказа -->
+                    <div class="card-header bg-white border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted small">Заказ №{{ order.id }}</span>
+                            <div class="fw-bold text-dark">{{ order.created|date:"d.m.Y в H:i" }}</div>
+                        </div>
+
+                        <!-- Красивый значок статуса -->
+                        <div class="text-end">
+                            {% if order.status == 'new' %}
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">✨ Новый</span>
+                            {% elif order.status == 'preparing' %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 rounded-pill">👨‍🍳 Готовится</span>
+                            {% elif order.status == 'delivery' %}
+                                <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">🚗 В пути</span>
+                            {% elif order.status == 'completed' %}
+                                <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 rounded-pill">✅ Доставлен</span>
+                            {% else %}
+                                <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill">Отменен</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="card-body px-4">
+                        <div class="bg-light rounded-4 p-3 mb-3">
+                            <ul class="list-unstyled mb-0 small">
+                                {% for item in order.items.all %}
+                                <li class="d-flex justify-content-between mb-1">
+                                    <span class="text-dark">{{ item.quantity }} x {{ item.product.name }}</span>
+                                    <span class="text-muted">{{ item.get_cost }} ₽</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="text-muted small">Способ получения:</div>
+                                <div class="small fw-bold text-dark">
+                                    {% if order.delivery_method == 'delivery' %}
+                                        📍 Доставка: {{ order.address|truncatechars:30 }}
+                                    {% else %}
+                                        🏪 Самовывоз
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <div class="text-muted small">Итого:</div>
+                                <div class="h4 fw-bold text-danger mb-0">{{ order.get_total_cost }} ₽</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Нижняя часть с комментарием -->
+                    {% if order.comment %}
+                    <div class="card-footer bg-light border-0 px-4 py-3">
+                        <div class="small text-muted italic">
+                            <strong>Ваш комментарий:</strong> {{ order.comment }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Если заказов еще нет -->
+        <div class="text-center py-5">
+            <div class="display-1 mb-4">🍱</div>
+            <h3 class="text-muted">Вы еще ничего не заказывали</h3>
+            <p class="text-secondary mb-4">Ваши самые вкусные роллы ждут вас в меню!</p>
+            <a href="{% url 'product_list' %}" class="btn btn-danger btn-lg px-5 rounded-pill shadow">Заказать сейчас</a>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .badge { font-weight: 600; letter-spacing: 0.5px; }
+    .bg-opacity-10 { --bs-bg-opacity: 0.1; }
+    .card { transition: transform 0.2s ease; }
+    .card:hover { transform: translateY(-5px); }
+</style>
+{% endblock %}

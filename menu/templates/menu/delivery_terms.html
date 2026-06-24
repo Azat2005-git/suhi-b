@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold display-4">🚚 Доставка и самовывоз</h1>
+        <p class="lead text-muted">Red Dragon — доставляем радость в каждый район Ульяновска!</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- ПРАВЫЙ БЕРЕГ -->
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 border-start border-danger border-5">
+                <h3 class="fw-bold mb-3">📍 Правый берег</h3>
+                <p class="text-muted">Наш филиал: <strong>ул. Камышинская, д. 16а</strong></p>
+                <hr>
+                <h6 class="fw-bold">Зоны обслуживания:</h6>
+                <ul class="list-unstyled">
+                    <li>🏙️ Засвияжский район</li>
+                    <li>🏢 Ленинский район</li>
+                    <li>🚉 Железнодорожный район</li>
+                </ul>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark p-2">Время доставки: от 45 до 90 мин.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЛЕВЫЙ БЕРЕГ -->
+        <div class="col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 border-start border-danger border-5">
+                <h3 class="fw-bold mb-3">📍 Левый берег</h3>
+                <p class="text-muted">Наши филиалы: <strong>ул. Димитрова, д. 20</strong> и <strong>ул. Ак. Филатова, д. 11</strong></p>
+                <hr>
+                <h6 class="fw-bold">Зоны обслуживания:</h6>
+                <ul class="list-unstyled">
+                    <li>🌊 Заволжский район</li>
+                    <li>🏘️ Новый город</li>
+                    <li>🌳 Верхняя терраса</li>
+                </ul>
+                <div class="mt-auto">
+                    <span class="badge bg-light text-dark p-2">Время доставки: от 40 до 70 мин.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ДОПОЛНИТЕЛЬНАЯ ИНФОРМАЦИЯ -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card bg-dark text-white border-0 rounded-4 p-4">
+                <div class="row text-center">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h4 class="text-danger fw-bold">Бесплатно</h4>
+                        <p class="mb-0 small">при заказе от 800 ₽</p>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <h4 class="text-danger fw-bold">Скидка 10%</h4>
+                        <p class="mb-0 small">на самовывоз из любого филиала</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h4 class="text-danger fw-bold">Ежедневно</h4>
+                        <p class="mb-0 small">с 10:00 до 23:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-5 p-4 bg-light rounded-4">
+        <h5 class="fw-bold">Условия оплаты:</h5>
+        <p class="text-muted mb-0">Вы можете оплатить заказ наличными или картой при получении. Если вам нужна сдача с крупной купюры, пожалуйста, укажите это в комментарии к заказу.</p>
+    </div>
+</div>
+{% endblock %}

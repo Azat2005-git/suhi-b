@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="text-center mb-5">
+        <h1 class="fw-bold">Центр поддержки Red Dragon 🏮</h1>
+        <p class="text-muted">Часто задаваемые вопросы и ответы на них</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="accordion" id="faqAccordion">
+
+                <!-- Вопрос 1 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+                            Как быстро доставляется заказ?
+                        </button>
+                    </h2>
+                    <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            В среднем доставка занимает от 40 до 90 минут в зависимости от района и загруженности кухни. В праздничные дни время может быть увеличено, о чем менеджер предупредит вас при подтверждении.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вопрос 2 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+                            Все ли ингредиенты свежие?
+                        </button>
+                    </h2>
+                    <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Мы закупаем морепродукты и рыбу у проверенных поставщиков 3 раза в неделю. Нарезка продуктов происходит только после поступления заказа — мы не храним готовые заготовки!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Вопрос 3 -->
+                <div class="accordion-item border-0 shadow-sm mb-3 rounded-4 overflow-hidden">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed fw-bold" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+                            Как применить промокод?
+                        </button>
+                    </h2>
+                    <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted">
+                            Введите ваш код в специальное поле в Корзине перед оформлением заказа. Скидка применится автоматически, и вы увидите новую сумму.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="mt-5 p-4 bg-light rounded-4 text-center">
+                <h5 class="fw-bold">Не нашли ответ?</h5>
+                <p class="text-muted">Свяжитесь с нами напрямую по телефону:</p>
+                <h4 class="text-danger fw-bold">+7 (999) 123-45-67</h4>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

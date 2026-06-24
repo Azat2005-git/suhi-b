@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <h1 class="mb-4">Ваша корзина</h1>
+
+    <!-- Этот блок показывается, если в корзине ЕСТЬ товары -->
+    <div id="cart-wrapper" {% if cart|length == 0 %}style="display:none;"{% endif %}>
+        <div class="table-responsive">
+            <table class="table align-middle shadow-sm">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Товар</th>
+                        <th>Кол-во</th>
+                        <th>Цена</th>
+                        <th>Сумма</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart %}
+                    <tr id="cart-item-{{ item.product.id }}">
+                        <td class="fw-bold">{{ item.product.name }}</td>
+                        <td>{{ item.quantity }} шт.</td>
+                        <td>{{ item.price }} ₽</td>
+                        <td class="text-danger fw-bold">{{ item.total_price }} ₽</td>
+                        <td>
+                            <button hx-post="{% url 'cart_remove' item.product.id %}"
+                                    hx-target="#cart-item-{{ item.product.id }}"
+                                    hx-swap="outerHTML"
+                                    class="btn btn-outline-danger btn-sm">
+                                Удалить
+                            </button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="row mt-4 align-items-center">
+            <div class="col-md-6">
+                <form hx-post="{% url 'coupon_apply' %}" hx-target="#coupon-message" class="d-flex gap-2 shadow-sm p-2 bg-white rounded-3">
+                    <input type="text" name="code" class="form-control border-0" placeholder="Введите промокод">
+                    <button type="submit" class="btn btn-dark rounded-3 px-4">Применить</button>
+                </form>
+                <div id="coupon-message" class="small mt-2"></div>
+            </div>
+
+            <div class="col-md-6" id="cart-total-section">
+                {% if cart.coupon %}
+                    <div class="text-end h5 text-muted">Скидка ({{ cart.coupon.discount }}%): -{{ cart.get_discount }} ₽</div>
+                {% endif %}
+                <div class="text-end h3 text-danger fw-bold">Итого: {{ cart.get_total_price_after_discount }} ₽</div>
+            </div>
+        </div>
+
+        <div class="text-end h4 mt-4">
+            Итого: <span id="cart-total" class="text-danger fw-bold">{{ cart.get_total_price }} ₽</span>
+        </div>
+
+        <div class="text-end mt-4">
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Продолжить покупки</a>
+            <a href="{% url 'order_create' %}" class="btn btn-success btn-lg px-5 shadow-sm">Оформить заказ</a>
+        </div>
+    </div>
+
+    <!-- Этот блок показывается ТОЛЬКО если корзина пуста -->
+    <div id="empty-cart-message" class="text-center py-5" {% if cart|length > 0 %}style="display:none;"{% endif %}>
+        <div class="mb-4">
+            <span style="font-size: 5rem;">🍣</span>
+        </div>
+        <h3 class="text-muted">Ваша корзина пока пуста</h3>
+        <p class="mb-4 text-secondary">Добавьте что-нибудь вкусное из нашего меню!</p>
+        <a href="{% url 'product_list' %}" class="btn btn-danger btn-lg px-5">Перейти в меню</a>
+    </div>
+
+</div>
+{% endblock %}

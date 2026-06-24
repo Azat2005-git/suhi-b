@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row g-5">
+        <!-- Левая колонка: Форма -->
+        <div class="col-md-7">
+            <h3 class="fw-bold mb-4">Оформление заказа</h3>
+            <form method="post" class="needs-validation">
+                {% csrf_token %}
+                
+                <div class="card border-0 shadow-sm p-4 mb-4 rounded-4">
+                    <h5 class="mb-3 text-danger fw-bold">1. Контактные данные</h5>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Ваше имя</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label small fw-bold">Телефон</label>
+                            {{ form.phone }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm p-4 mb-4 rounded-4">
+                    <h5 class="mb-3 text-danger fw-bold">2. Способ получения и район</h5>
+
+                    <!-- Выбор Доставка/Самовывоз -->
+                    <div class="d-flex gap-4 mb-4 pb-3 border-bottom">
+                        {% for radio in form.delivery_method %}
+                            <div class="form-check custom-radio">
+                                {{ radio.tag }}
+                                <label class="form-check-label fw-bold">{{ radio.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- НОВЫЙ БЛОК: Выбор берега -->
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted text-uppercase">Выберите ваш берег:</label>
+                        <div class="d-grid gap-2">
+                            {% for radio in form.shore %}
+                                <div class="form-check shore-selection p-2 border rounded-3">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label ms-2">{{ radio.choice_label }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div id="address-section" class="mt-4">
+                        <label class="form-label small fw-bold text-uppercase text-muted">Адрес доставки:</label>
+                        {{ form.address }}
+                        <div class="alert alert-info mt-2 py-2 small border-0">
+                             <i class="bi bi-info-circle me-1"></i> Мы доставляем по всему городу!
+                        </div>
+                    </div>
+                </div>
+
+                <style>
+                    /* Подсветка выбранного берега */
+                    .shore-selection:has(input:checked) {
+                        background-color: #fff5f5;
+                        border-color: #dc3545 !important;
+                    }
+                    .shore-selection input:checked + label {
+                        color: #dc3545;
+                        font-weight: bold;
+                    }
+                </style>
+
+                <div class="card border-0 shadow-sm p-4 mb-4 rounded-4">
+                    <h5 class="mb-3 text-danger fw-bold">3. Детали</h5>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold">Когда привезти?</label>
+                        {{ form.delivery_time }}
+                    </div>
+                    <div class="mb-0">
+                        <label class="form-label small fw-bold">Комментарий к заказу</label>
+                        {{ form.comment }}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-danger btn-lg w-100 py-3 rounded-pill shadow">
+                    Подтвердить и заказать
+                </button>
+            </form>
+        </div>
+
+        <!-- Правая колонка: Итог -->
+        <div class="col-md-5">
+            <!-- Заменяем sticky-top на наш новый класс order-summary-sticky -->
+            <div class="card border-0 shadow-sm p-4 rounded-4 order-summary-sticky">
+                <h4 class="fw-bold mb-4 border-bottom pb-2">Ваш чек</h4>
+
+                <!-- Добавляем класс для прокрутки, если товаров будет очень много -->
+                <div class="order-items-scroll mb-4">
+                    {% for item in cart %}
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <span class="fw-bold d-block">{{ item.product.name }}</span>
+                            <small class="text-muted">{{ item.quantity }} шт. × {{ item.price|floatformat:2 }} ₽</small>
+                        </div>
+                        <span class="fw-bold">{{ item.total_price|floatformat:2 }} ₽</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="border-top pt-3">
+                    {% if cart.coupon %}
+                    <div class="d-flex justify-content-between text-muted small mb-2">
+                        <span>Сумма:</span>
+                        <span>{{ cart.get_total_price|floatformat:2 }} ₽</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-success mb-2">
+                        <span>Скидка:</span>
+                        <span>-{{ cart.get_discount|floatformat:2 }} ₽</span>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex justify-content-between align-items-end h4 mb-0">
+                        <span class="fw-bold">Итого:</span>
+                        <span class="text-danger fw-bold fs-2">{{ cart.get_total_price_after_discount|floatformat:2 }} ₽</span>
+                    </div>
+                </div>
+
+                <p class="text-muted small mt-3 mb-0 text-center">
+                    <i class="bi bi-shield-check"></i> Безопасная оплата при получении
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Маска для телефона и JS логика -->
+<script src="https://unpkg.com/imask"></script>
+<script>
+    // Маска для телефона
+    const phoneElement = document.getElementById('phone-mask');
+    IMask(phoneElement, { mask: '+{7} (000) 000-00-00' });
+
+    // Скрытие адреса
+    const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]');
+    const addressSection = document.getElementById('address-section');
+
+    function toggleAddress() {
+        const selectedValue = document.querySelector('input[name="delivery_method"]:checked').value;
+        addressSection.style.display = (selectedValue === 'pickup') ? 'none' : 'block';
+    }
+
+    deliveryRadios.forEach(radio => radio.addEventListener('change', toggleAddress));
+    toggleAddress();
+</script>
+
+<style>
+    .custom-radio .form-check-input:checked { background-color: #dc3545; border-color: #dc3545; }
+    .card { transition: none; } /* Отключаем анимацию карточек здесь */
+</style>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% load static %}
+{% load custom_filters %}
+
+{% block content %}
+
+<!-- СЕКЦИЯ АКЦИЙ (Слайдер) -->
+<div id="promoCarousel" class="carousel slide carousel-fade mb-5 shadow" data-bs-ride="carousel">
+    <div class="carousel-inner rounded-bottom-5">
+        {% for promo in promotions %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}" data-bs-interval="5000">
+            <div class="promo-slide" style="background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), url('{{ promo.image.url }}');">
+                <div class="container h-100 d-flex align-items-center">
+                    <div class="text-white col-md-8">
+                        <h1 class="display-3 fw-bold mb-3 animate__animated animate__fadeInDown">{{ promo.title }}</h1>
+                        <p class="lead mb-4 fs-4 animate__animated animate__fadeInUp animate__delay-1s">{{ promo.description }}</p>
+                        <a href="#menu-start" class="btn btn-danger btn-lg px-5 py-3 rounded-pill shadow-lg animate__animated animate__zoomIn animate__delay-2s">
+                            {{ promo.button_text }}
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <!-- Заглушка Red Dragon, если акций нет -->
+        <div class="carousel-item active">
+            <div class="promo-slide d-flex align-items-center justify-content-center bg-dark text-center">
+                <div>
+                    <h2 class="text-white fw-bold mb-0">🍣 RED DRAGON</h2>
+                    <p class="text-white-50 lead">Искусство японской кухни в каждом кусочке</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if promotions|length > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#promoCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#promoCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+    {% endif %}
+</div>
+
+<!-- МЕНЮ -->
+<div class="container" id="menu-start">
+    <div class="row">
+
+        <!-- ЛЕВАЯ КОЛОНКА -->
+        <div class="col-md-3 mb-4">
+            <div class="sticky-top" style="top: 90px;">
+
+                <!-- 6. КНОПКА КОНСТРУКТОРА СЕТОВ (Новинка для препода) -->
+                <div class="card border-0 bg-danger text-white mb-4 rounded-4 shadow-sm overflow-hidden animate__animated animate__pulse animate__infinite">
+                    <div class="card-body text-center py-4">
+                        <h6 class="text-uppercase small fw-bold opacity-75">Попробуй сам</h6>
+                        <h4 class="fw-bold mb-3">Свой сет</h4>
+                        <a href="{% url 'constructor' %}" class="btn btn-light btn-sm rounded-pill px-4 fw-bold text-danger shadow-sm">
+                            Собрать
+                        </a>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold mb-3">Категории:</h5>
+                <div class="list-group shadow-sm border-0 rounded-4 overflow-hidden">
+                    <a href="{% url 'product_list' %}" class="list-group-item list-group-item-action border-0 py-3 {% if not category %}active bg-danger{% endif %}">
+                        🍱 Все меню
+                    </a>
+                    {% for c in categories %}
+                    <a href="{% url 'product_list_by_category' c.slug %}"
+                       class="list-group-item list-group-item-action border-0 py-3 {% if category.slug == c.slug %}active bg-danger{% endif %}">
+                        {{ c.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- ПРАВАЯ КОЛОНКА -->
+        <div class="col-md-9">
+
+            <!-- Поиск -->
+            <form action="{% url 'product_list' %}" method="get" class="mb-4 shadow-sm rounded-pill overflow-hidden bg-white d-flex p-1">
+                <input type="text" name="q" class="form-control border-0 px-4" placeholder="Поиск роллов, суши, сетов..." value="{{ query|default:'' }}">
+                <button class="btn btn-danger rounded-pill px-4" type="submit">Найти</button>
+            </form>
+
+            {% if query %}
+                <p class="mb-4 text-muted">
+                    Результаты поиска по запросу: "<strong>{{ query }}</strong>"
+                    <a href="{% url 'product_list' %}" class="text-danger small ms-2 fw-bold text-decoration-none">Сбросить х</a>
+                </p>
+            {% endif %}
+
+            <!-- Список товаров -->
+            <div class="row">
+                {% for product in products %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden">
+
+                        <!-- 3. ССЫЛКА НА КАРТОЧКУ ТОВАРА -->
+                        <a href="javascript:void(0)"
+                           hx-get="{% url 'product_detail' product.id %}"
+                           hx-target="#modal-container"
+                           class="text-decoration-none">
+                             <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}">
+                        </a>
+
+                        <div class="card-body d-flex flex-column text-center">
+                            <h5 class="card-title fw-bold">
+                                <a href="javascript:void(0)"
+                                   hx-get="{% url 'product_detail' product.id %}"
+                                   hx-target="#modal-container"
+                                   class="text-dark text-decoration-none hover-red">
+                                    {{ product.name }}
+                                </a>
+                            </h5>
+
+                            <p class="text-muted small flex-grow-1 mb-3">{{ product.description|truncatechars:55 }}</p>
+
+                            <div class="bg-light rounded-4 p-2 mb-3">
+                                <div class="small text-muted mb-1">Вес: <strong>{{ product.weight }} г.</strong></div>
+                                <div class="text-secondary" style="font-size: 0.7rem; line-height: 1.2;">
+                                    <em>{{ product.composition|truncatechars:45 }}</em>
+                                </div>
+                            </div>
+
+                            <div id="product-btn-{{ product.id }}">
+                                {% if product.id in cart_items %}
+                                    <!-- Если товар уже в корзине - рисуем селектор -->
+                                    <div class="d-flex align-items-center bg-light rounded-pill p-1 shadow-sm" style="width: 130px;">
+                                        <button hx-post="{% url 'cart_remove' product.id %}" hx-target="#product-btn-{{ product.id }}" hx-swap="outerHTML" class="btn btn-danger btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">−</button>
+                                        <span class="flex-grow-1 text-center fw-bold">{{ cart_items|get_item:product.id }}</span>
+                                        <button hx-post="{% url 'cart_add' product.id %}" hx-target="#product-btn-{{ product.id }}" hx-swap="outerHTML" class="btn btn-danger btn-sm rounded-circle d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">+</button>
+                                    </div>
+                                {% else %}
+                                    <!-- Если товара нет - рисуем кнопку "В корзину" -->
+                                    <button hx-post="{% url 'cart_add' product.id %}"
+                                            hx-target="#product-btn-{{ product.id }}"
+                                            hx-swap="outerHTML"
+                                            class="btn btn-dark btn-sm rounded-pill px-3 shadow-sm">
+                                        В корзину
+                                    </button>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <h4 class="text-muted">Ничего не нашли... Попробуйте другой запрос 🍣</h4>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .promo-slide {
+        height: 450px;
+        background-color: #1a1a1a;
+        background-size: cover !important;
+        background-position: center !important;
+        background-repeat: no-repeat !important;
+    }
+    .carousel-inner {
+        border-bottom: 5px solid #dc3545;
+        border-radius: 0 0 40px 40px;
+    }
+    .display-3 {
+        text-shadow: 2px 2px 15px rgba(0,0,0,0.7);
+    }
+    .card {
+        transition: all 0.3s ease;
+    }
+    .card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+    }
+    .hover-red:hover {
+        color: #dc3545 !important;
+    }
+    .rounded-4 { border-radius: 1.2rem !important; }
+</style>
+{% endblock %}

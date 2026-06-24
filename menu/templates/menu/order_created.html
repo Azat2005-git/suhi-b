@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card shadow p-4">
+                <h2 class="mb-4">Оформление заказа</h2>
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Ваше имя</label>
+                        {{ form.first_name }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Телефон</label>
+                        {{ form.phone }}
+                    </div>
+
+                    <div class="mb-4 border-top pt-3">
+                        <label class="form-label d-block fw-bold">Способ получения</label>
+                        {% for radio in form.delivery_method %}
+                            <div class="form-check form-check-inline">
+                                {{ radio.tag }}
+                                <label class="form-check-label">{{ radio.choice_label }}</label>
+                            </div>
+                        {% endfor %}
+                    </div>
+
+                    <div id="address-section" class="mb-3">
+                        <label class="form-label fw-bold">Адрес доставки</label>
+                        {{ form.address }}
+                    </div>
+
+                    <button type="submit" class="btn btn-danger btn-lg w-100 py-3 rounded-pill shadow">
+                        Оформить заказ — {{ cart.get_total_price }} ₽
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card border-0 shadow-sm p-4 rounded-4 sticky-top" style="top: 100px;">
+                <h4 class="fw-bold mb-4">Ваш заказ</h4>
+
+                <div class="order-items mb-3">
+                    {% for item in cart %}
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">{{ item.quantity }} × {{ item.product.name }}</span>
+                        <span class="fw-bold">{{ item.total_price }} ₽</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="border-top pt-3 mt-3">
+                    <div class="d-flex justify-content-between h4 mb-0">
+                        <span class="fw-bold">Итого:</span>
+                        <span class="text-danger fw-bold">{{ cart.get_total_price }} ₽</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Скрипт для скрытия адреса
+    const deliveryRadios = document.querySelectorAll('input[name="delivery_method"]');
+    const addressSection = document.getElementById('address-section');
+
+    function toggleAddress() {
+        const selectedValue = document.querySelector('input[name="delivery_method"]:checked').value;
+        if (selectedValue === 'pickup') {
+            addressSection.style.display = 'none';
+        } else {
+            addressSection.style.display = 'block';
+        }
+    }
+
+    deliveryRadios.forEach(radio => radio.addEventListener('change', toggleAddress));
+    toggleAddress(); // Вызываем один раз при загрузке
+</script>
+{% endblock %}

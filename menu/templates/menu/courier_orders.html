@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold">🚀 Панель курьера</h2>
+        <p class="text-muted small">Список активных доставок</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            {% for order in orders %}
+            <div class="card shadow-sm border-0 rounded-4 mb-3 overflow-hidden border-start border-info border-5" id="courier-order-{{ order.id }}">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-dark">Заказ №{{ order.id }}</h5>
+                        <span class="badge bg-info text-white rounded-pill px-3">В ПУТИ</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="text-muted small text-uppercase fw-bold" style="font-size: 0.7rem;">Адрес доставки:</div>
+                        <div class="fw-bold text-dark fs-5">{{ order.address }}</div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-8">
+                            <div class="text-muted small text-uppercase fw-bold" style="font-size: 0.7rem;">Клиент:</div>
+                            <div class="fw-bold text-dark">{{ order.first_name }}</div>
+                            <div class="text-muted small">{{ order.phone }}</div>
+                        </div>
+                        <div class="col-4 text-end">
+                            <!-- Кнопка позвонить -->
+                            <a href="tel:{{ order.phone }}" class="btn btn-success rounded-circle shadow-sm py-2 px-3">
+                                📞
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Кнопка "Доставлено" -->
+                    <button hx-post="{% url 'courier_complete_order' order.id %}"
+                            hx-target="#courier-order-{{ order.id }}"
+                            hx-swap="outerHTML"
+                            class="btn btn-primary btn-lg w-100 rounded-pill py-3 fw-bold shadow">
+                        ✅ ОТМЕТИТЬ КАК ДОСТАВЛЕННЫЙ
+                    </button>
+                </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-5">
+                <div class="display-1 mb-3">📦</div>
+                <h4 class="text-muted">У вас нет активных доставок</h4>
+                <p class="text-secondary small">Как только менеджер отправит заказ, он появится здесь.</p>
+                <a href="{% url 'courier_orders' %}" class="btn btn-outline-secondary btn-sm mt-3 rounded-pill">Обновить список</a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
